@@ -1,0 +1,258 @@
+
+/* KNOWLEDGE BASE CONTAINER */
+
+.knowledge-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.knowledge-container h1 {
+    margin: 0 0 8px;
+    color: #102b55;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+.knowledge-subtitle {
+    color: #718096;
+    margin-bottom: 28px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* KNOWLEDGE CARD */
+
+.knowledge-card {
+    background: #ffffff;
+    padding: 28px;
+    margin-bottom: 25px;
+    border: 1px solid #e1e9f5;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(30, 64, 120, 0.06);
+    box-sizing: border-box;
+}
+
+.knowledge-card h2 {
+    margin: 0 0 22px;
+    color: #183b68;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* FORM */
+
+.knowledge-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.knowledge-card label {
+    font-weight: 650;
+    color: #34445c;
+    font-size: 14px;
+}
+
+.knowledge-card input,
+.knowledge-card textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dce5f2;
+    border-radius: 8px;
+    outline: none;
+    background: #f8faff;
+    color: #293b56;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+}
+
+.knowledge-card input::placeholder,
+.knowledge-card textarea::placeholder {
+    color: #9aa9bf;
+}
+
+.knowledge-card input:focus,
+.knowledge-card textarea:focus {
+    border-color: #4289df;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(40, 121, 213, 0.10);
+}
+
+.knowledge-card textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* BUTTON */
+
+.knowledge-card button {
+    width: fit-content;
+    min-width: 150px;
+    padding: 12px 22px;
+    margin-top: 5px;
+    background: linear-gradient(120deg, #1559a8, #2879d5);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.knowledge-card button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(40, 121, 213, 0.22);
+}
+
+.knowledge-card button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* SUCCESS MESSAGE */
+
+.knowledge-message {
+    margin-top: 15px;
+    padding: 12px 15px;
+    color: #1761a8;
+    background: #edf5ff;
+    border: 1px solid #d5e7fc;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ERROR MESSAGE */
+
+.knowledge-error {
+    margin-top: 15px;
+    padding: 12px 15px;
+    color: #d93025;
+    background: #fff1f1;
+    border: 1px solid #f3d0d0;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* DOCUMENT AND RAG RESULTS */
+
+.uploaded-document,
+.rag-answer,
+.retrieved-chunks {
+    margin-top: 22px;
+    padding: 20px;
+    background: #f5f8fd;
+    border: 1px solid #e1e9f5;
+    border-radius: 10px;
+}
+
+.uploaded-document h3,
+.rag-answer h3,
+.retrieved-chunks h3 {
+    margin: 0 0 14px;
+    color: #183b68;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* RAG ANSWER */
+
+.rag-answer p,
+.chunk-item p {
+    margin: 0;
+    color: #45556c;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* RETRIEVED CHUNKS */
+
+.chunk-item {
+    padding: 16px;
+    margin-top: 12px;
+    background: #ffffff;
+    border: 1px solid #e1e9f5;
+    border-left: 4px solid #2879d5;
+    border-radius: 8px;
+    transition: box-shadow 0.2s ease;
+}
+
+.chunk-item:hover {
+    box-shadow: 0 4px 12px rgba(30, 64, 120, 0.07);
+}
+
+/* UPLOADED DOCUMENT */
+
+.uploaded-document p {
+    color: #45556c;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1050px) {
+    .knowledge-container {
+        width: 94%;
+    }
+}
+
+@media (max-width: 600px) {
+    .knowledge-container {
+        width: 100%;
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .knowledge-container h1 {
+        font-size: 23px;
+    }
+
+    .knowledge-subtitle {
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .knowledge-card {
+        padding: 18px;
+        margin-bottom: 18px;
+        border-radius: 11px;
+    }
+
+    .knowledge-card h2 {
+        font-size: 17px;
+        margin-bottom: 18px;
+    }
+
+    .knowledge-card input,
+    .knowledge-card textarea {
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+
+    .knowledge-card button {
+        width: 100%;
+    }
+
+    .uploaded-document,
+    .rag-answer,
+    .retrieved-chunks {
+        padding: 15px;
+    }
+
+    .chunk-item {
+        padding: 13px;
+    }
+}

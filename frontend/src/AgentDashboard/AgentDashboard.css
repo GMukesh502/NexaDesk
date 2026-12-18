@@ -1,0 +1,276 @@
+
+.agent-dashboard {
+    min-height: 100vh;
+    padding: 35px 5%;
+    background: #F8F6FF;
+    color: #25213A;
+    font-family: inherit;
+}
+
+.agent-dashboard > h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #25213A;
+    letter-spacing: -0.7px;
+}
+
+.agent-dashboard > p {
+    margin-bottom: 30px;
+    color: #89849C;
+    font-size: 14px;
+}
+
+/* Dashboard Statistics */
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    position: relative;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #EAE5F7;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(55, 35, 100, 0.04);
+    transition: 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(55, 35, 100, 0.09);
+}
+
+.stat-card h3 {
+    margin: 0 0 16px;
+    color: #858096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-card h2 {
+    margin: 0;
+    color: #7656E8;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+/* Ticket Filters */
+
+.ticket-filters {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ticket-filters select,
+.ticket-table td select {
+    min-width: 145px;
+    padding: 11px 14px;
+    border: 1px solid #E5E0F1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #39334D;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.ticket-filters select:focus,
+.ticket-table td select:focus {
+    border-color: #7656E8;
+    box-shadow: 0 0 0 3px rgba(118, 86, 232, 0.09);
+}
+
+/* Ticket Table */
+
+.ticket-table-container {
+    overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid #EAE5F7;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(55, 35, 100, 0.04);
+}
+
+.ticket-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ticket-table thead {
+    background: #F5F2FF;
+}
+
+.ticket-table th {
+    padding: 17px 18px;
+    color: #655A80;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ticket-table td {
+    padding: 17px 18px;
+    border-top: 1px solid #F0EDF6;
+    color: #514C60;
+    font-size: 12px;
+}
+
+.ticket-table tbody tr {
+    transition: background 0.2s;
+}
+
+.ticket-table tbody tr:hover {
+    background: #FBFAFF;
+}
+
+.ticket-table td:first-child {
+    color: #7656E8;
+    font-weight: 800;
+}
+
+/* Ticket Title */
+
+.ticket-title-btn {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #39304F;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.ticket-title-btn:hover {
+    color: #7656E8;
+}
+
+/* Priority Labels */
+
+.priority {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.priority.low {
+    background: #EAF7EF;
+    color: #27834B;
+}
+
+.priority.medium {
+    background: #FFF5DF;
+    color: #B77916;
+}
+
+.priority.high {
+    background: #FFF0E8;
+    color: #D66A32;
+}
+
+.priority.urgent {
+    background: #FFE8EC;
+    color: #D43D58;
+}
+
+/* Status Labels */
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status.open {
+    background: #F0EBFF;
+    color: #7656E8;
+}
+
+.status.in_progress {
+    background: #EAF1FF;
+    color: #4774C8;
+}
+
+.status.resolved {
+    background: #E7F7EF;
+    color: #27834B;
+}
+
+.status.closed {
+    background: #F0EFF3;
+    color: #777181;
+}
+
+/* Empty State */
+
+.ticket-table-container > p {
+    padding: 25px;
+    color: #9993A9;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Loading */
+
+.agent-dashboard > h2:only-child {
+    margin-top: 100px;
+    text-align: center;
+    color: #7656E8;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .agent-dashboard {
+        padding: 30px 4%;
+    }
+}
+
+@media (max-width: 550px) {
+    .agent-dashboard {
+        padding: 25px 15px;
+    }
+
+    .agent-dashboard > h2 {
+        font-size: 23px;
+    }
+
+    .dashboard-stats {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 17px;
+    }
+
+    .stat-card h2 {
+        font-size: 26px;
+    }
+
+    .ticket-filters {
+        flex-direction: column;
+    }
+
+    .ticket-filters select {
+        width: 100%;
+    }
+}
