@@ -77,6 +77,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -87,9 +88,11 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT', '3306'),
         'OPTIONS': {
             'charset': 'utf8mb4',
+            'ssl': {},
         },
     }
 }
+
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -134,7 +137,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
-    'https://YOUR-VERCEL-DOMAIN.vercel.app',
+    'https://nexa-desk-ndl9mz95x-giddaiahgarimukesh-8078.vercel.app',
 ]
 
 
