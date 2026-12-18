@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import "./Navbar.css";
+import logo from "../assets/logo.png";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -59,13 +60,17 @@ const Navbar = () => {
 
   return (
     <nav className="navbar">
-      {/* BRAND LOGO */}
 
-      <Link to="/" className="navbar-logo" onClick={closeMenu}>
-        <img src="/logo.png" alt="NexaDesk" className="logo-image" />
-      </Link>
 
-      {/* MOBILE MENU BUTTON */}
+     <Link to="/" className="navbar-logo" onClick={closeMenu}>
+    <img
+        src={logo}
+        alt="NexaDesk"
+        className="logo-image"
+    />
+</Link>
+
+    
 
       <button
         className="menu-toggle"
@@ -78,10 +83,10 @@ const Navbar = () => {
         <span className={menuOpen ? "bar open" : "bar"}></span>
       </button>
 
-      {/* NAVIGATION LINKS */}
+   
 
       <div className={`navbar-links ${menuOpen ? "show-menu" : ""}`}>
-        {/* GUEST */}
+     
 
         {!user && (
           <>
@@ -94,7 +99,7 @@ const Navbar = () => {
           </>
         )}
 
-        {/* CUSTOMER */}
+
 
         {user?.role === "CUSTOMER" && (
           <>
@@ -106,7 +111,6 @@ const Navbar = () => {
           </>
         )}
 
-        {/* AGENT */}
 
         {user?.role === "AGENT" && (
           <>
@@ -115,7 +119,7 @@ const Navbar = () => {
           </>
         )}
 
-        {/* ADMIN */}
+ 
 
         {user?.role === "ADMIN" && (
           <>
@@ -126,7 +130,7 @@ const Navbar = () => {
           </>
         )}
 
-        {/* USER PROFILE AND LOGOUT */}
+
 
         {user && (
           <div className="navbar-user">
