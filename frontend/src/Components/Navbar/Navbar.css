@@ -282,3 +282,24 @@
         gap: 9px;
     }
 }
+
+.navbar-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.logo-image {
+    width: 210px;
+    height: 55px;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .logo-image {
+        width: 165px;
+        height: 45px;
+    }
+}
