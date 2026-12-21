@@ -137,7 +137,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
-    'https://nexa-desk-ndl9mz95x-giddaiahgarimukesh-8078.vercel.app',
+    'https://nexa-desk-ebbfrt4to-giddaiahgarimukesh-8078.vercel.app',
 ]
 
 
@@ -151,8 +151,10 @@ REST_FRAMEWORK = {
 }
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://*.onrender.com",
+    'https://*.onrender.com',
+    'https://nexa-desk-ebbfrt4to-giddaiahgarimukesh-8078.vercel.app',
 ]
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
