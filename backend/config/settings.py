@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY")
-DEBUG = os.environ.get("DEBUG", "False") == "True"
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -43,9 +43,9 @@ AUTH_USER_MODEL = 'accounts.User'
 
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,7 +77,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -92,7 +91,6 @@ DATABASES = {
         },
     }
 }
-
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -135,11 +133,21 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 
+# CORS CONFIGURATION
+
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
-    'https://nexa-desk-ebbfrt4to-giddaiahgarimukesh-8078.vercel.app',
+    'https://nexa-desk-seven.vercel.app',
 ]
 
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r'^https://nexa-desk-[a-z0-9-]+-giddaiahgarimukesh-8078\.vercel\.app$',
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
+
+# DJANGO REST FRAMEWORK
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -150,16 +158,24 @@ REST_FRAMEWORK = {
     ],
 }
 
+
+# CSRF CONFIGURATION
+
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
-    'https://nexa-desk-ebbfrt4to-giddaiahgarimukesh-8078.vercel.app',
+    'https://nexa-desk-seven.vercel.app',
 ]
+
+
+# SECURITY CONFIGURATION
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+
+# MEDIA CONFIGURATION
 
 MEDIA_URL = '/media/'
 
