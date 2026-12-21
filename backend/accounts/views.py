@@ -16,7 +16,7 @@ def register_user(request):
 
     if serializer.is_valid():
 
-        user = serializer.save(role="CUSTOMER")
+        user = serializer.save()
 
         return Response(
             {
@@ -55,28 +55,27 @@ def login_user(request):
         password=password
     )
 
-    if user is not None:
-
-        refresh = RefreshToken.for_user(user)
-
+    if user is None:
         return Response(
-            {
-                'message': 'Login successful',
-                'access': str(refresh.access_token),
-                'refresh': str(refresh),
-                'user': {
-                    'id': user.id,
-                    'username': user.username,
-                    'email': user.email,
-                    'role': user.role
-                }
-            },
-            status=status.HTTP_200_OK
+            {'error': 'Invalid username or password'},
+            status=status.HTTP_401_UNAUTHORIZED
         )
 
+    refresh = RefreshToken.for_user(user)
+
     return Response(
-        {'error': 'Invalid username or password'},
-        status=status.HTTP_401_UNAUTHORIZED
+        {
+            'message': 'Login successful',
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': {
+                'id': user.id,
+                'username': user.username,
+                'email': user.email,
+                'role': user.role
+            }
+        },
+        status=status.HTTP_200_OK
     )
 
 
