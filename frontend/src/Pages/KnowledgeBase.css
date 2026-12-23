@@ -1,258 +1,319 @@
 
-/* KNOWLEDGE BASE CONTAINER */
+/* Main Knowledge Base */
 
 .knowledge-container {
-    width: 100%;
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 20px;
+    min-height: calc(100vh - 82px);
+    padding: 45px 6%;
+    background: linear-gradient(
+        135deg,
+        #f7f3ff 0%,
+        #f0eaff 50%,
+        #faf7ff 100%
+    );
     box-sizing: border-box;
 }
 
+/* Page Heading */
+
 .knowledge-container h1 {
-    margin: 0 0 8px;
-    color: #102b55;
-    font-size: 28px;
-    font-weight: 750;
+    color: #30204f;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    letter-spacing: -0.8px;
 }
 
 .knowledge-subtitle {
-    color: #718096;
-    margin-bottom: 28px;
-    font-size: 14px;
-    line-height: 1.6;
+    color: #817493;
+    font-size: 15px;
+    margin-bottom: 35px;
 }
 
-/* KNOWLEDGE CARD */
+/* Cards Layout */
 
 .knowledge-card {
+    max-width: 1000px;
+    margin: 0 auto 30px;
+    padding: 32px 36px;
     background: #ffffff;
-    padding: 28px;
-    margin-bottom: 25px;
-    border: 1px solid #e1e9f5;
-    border-radius: 14px;
-    box-shadow: 0 5px 20px rgba(30, 64, 120, 0.06);
-    box-sizing: border-box;
+    border: 1px solid #eae2f7;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(66, 43, 112, 0.07);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.knowledge-card:hover {
+    box-shadow: 0 12px 35px rgba(66, 43, 112, 0.11);
 }
 
 .knowledge-card h2 {
-    margin: 0 0 22px;
-    color: #183b68;
-    font-size: 19px;
-    font-weight: 700;
+    color: #39265f;
+    font-size: 22px;
+    margin: 0 0 25px;
+    font-weight: 750;
 }
 
-/* FORM */
+.knowledge-card h2::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 23px;
+    background: linear-gradient(180deg, #9b7ae8, #6140b3);
+    border-radius: 5px;
+    margin-right: 12px;
+    vertical-align: middle;
+}
+
+/* Form */
 
 .knowledge-card form {
     display: flex;
     flex-direction: column;
-    gap: 13px;
 }
 
 .knowledge-card label {
-    font-weight: 650;
-    color: #34445c;
+    color: #493960;
     font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+    margin-top: 15px;
 }
 
-.knowledge-card input,
+.knowledge-card input[type="text"],
 .knowledge-card textarea {
     width: 100%;
-    padding: 13px 15px;
-    border: 1px solid #dce5f2;
-    border-radius: 8px;
-    outline: none;
-    background: #f8faff;
-    color: #293b56;
-    font-family: inherit;
+    padding: 14px 16px;
+    border: 1px solid #e4dcef;
+    border-radius: 10px;
+    background: #fcfaff;
+    color: #35264c;
     font-size: 14px;
-    transition: all 0.25s ease;
+    font-family: inherit;
+    outline: none;
     box-sizing: border-box;
+    transition: all 0.25s ease;
 }
 
-.knowledge-card input::placeholder,
-.knowledge-card textarea::placeholder {
-    color: #9aa9bf;
-}
-
-.knowledge-card input:focus,
-.knowledge-card textarea:focus {
-    border-color: #4289df;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(40, 121, 213, 0.10);
+.knowledge-card input[type="text"] {
+    height: 49px;
 }
 
 .knowledge-card textarea {
-    min-height: 120px;
+    min-height: 125px;
     resize: vertical;
     line-height: 1.6;
 }
 
-/* BUTTON */
+.knowledge-card input:focus,
+.knowledge-card textarea:focus {
+    border-color: #8966d5;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(137, 102, 213, 0.10);
+}
+
+.knowledge-card input::placeholder,
+.knowledge-card textarea::placeholder {
+    color: #aaa0b8;
+}
+
+/* PDF Upload */
+
+.knowledge-card input[type="file"] {
+    width: 100%;
+    padding: 17px;
+    margin-bottom: 10px;
+    border: 2px dashed #cbb8eb;
+    border-radius: 12px;
+    background: #f9f6ff;
+    color: #69578a;
+    font-size: 13px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.knowledge-card input[type="file"]:hover {
+    border-color: #8966d5;
+    background: #f3edff;
+}
+
+/* Buttons */
 
 .knowledge-card button {
     width: fit-content;
-    min-width: 150px;
-    padding: 12px 22px;
-    margin-top: 5px;
-    background: linear-gradient(120deg, #1559a8, #2879d5);
-    color: #ffffff;
+    min-width: 180px;
+    margin-top: 22px;
+    padding: 14px 24px;
     border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: inherit;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #49327e, #795bd1);
+    color: #ffffff;
     font-size: 14px;
     font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(103, 76, 185, 0.20);
     transition: all 0.25s ease;
 }
 
 .knowledge-card button:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(40, 121, 213, 0.22);
+    box-shadow: 0 8px 20px rgba(103, 76, 185, 0.30);
 }
 
 .knowledge-card button:disabled {
-    opacity: 0.55;
+    opacity: 0.65;
     cursor: not-allowed;
 }
 
-/* SUCCESS MESSAGE */
+/* Upload Messages */
 
-.knowledge-message {
-    margin-top: 15px;
-    padding: 12px 15px;
-    color: #1761a8;
-    background: #edf5ff;
-    border: 1px solid #d5e7fc;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* ERROR MESSAGE */
-
+.knowledge-message,
 .knowledge-error {
-    margin-top: 15px;
-    padding: 12px 15px;
-    color: #d93025;
-    background: #fff1f1;
-    border: 1px solid #f3d0d0;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* DOCUMENT AND RAG RESULTS */
-
-.uploaded-document,
-.rag-answer,
-.retrieved-chunks {
-    margin-top: 22px;
-    padding: 20px;
-    background: #f5f8fd;
-    border: 1px solid #e1e9f5;
+    margin-top: 20px;
+    padding: 15px 18px;
     border-radius: 10px;
-}
-
-.uploaded-document h3,
-.rag-answer h3,
-.retrieved-chunks h3 {
-    margin: 0 0 14px;
-    color: #183b68;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-/* RAG ANSWER */
-
-.rag-answer p,
-.chunk-item p {
-    margin: 0;
-    color: #45556c;
-    font-size: 14px;
-    line-height: 1.8;
+    font-family: inherit;
+    font-size: 13px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-/* RETRIEVED CHUNKS */
-
-.chunk-item {
-    padding: 16px;
-    margin-top: 12px;
-    background: #ffffff;
-    border: 1px solid #e1e9f5;
-    border-left: 4px solid #2879d5;
-    border-radius: 8px;
-    transition: box-shadow 0.2s ease;
+.knowledge-message {
+    color: #28734c;
+    background: #ecf9f1;
+    border: 1px solid #c7ebd4;
 }
 
-.chunk-item:hover {
-    box-shadow: 0 4px 12px rgba(30, 64, 120, 0.07);
+.knowledge-error {
+    color: #b43b4c;
+    background: #fff0f1;
+    border: 1px solid #f4cbd0;
 }
 
-/* UPLOADED DOCUMENT */
+/* Uploaded Document */
+
+.uploaded-document {
+    margin-top: 22px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f0eaff, #faf7ff);
+    border: 1px solid #dfd1f6;
+    border-radius: 12px;
+}
+
+.uploaded-document h3 {
+    color: #55368e;
+    margin: 0 0 15px;
+    font-size: 17px;
+}
 
 .uploaded-document p {
-    color: #45556c;
+    color: #665978;
     font-size: 14px;
-    line-height: 1.7;
+    margin: 9px 0;
+}
+
+/* AI Answer */
+
+.rag-answer {
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid #dcd0f4;
+    background: linear-gradient(135deg, #f3edff, #fbf9ff);
+}
+
+.rag-answer h3 {
+    color: #593a99;
+    font-size: 18px;
+    margin: 0 0 15px;
+}
+
+.rag-answer p {
+    color: #493c5d;
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-/* RESPONSIVE DESIGN */
+/* Retrieved Information */
 
-@media (max-width: 1050px) {
-    .knowledge-container {
-        width: 94%;
-    }
+.retrieved-chunks {
+    margin-top: 28px;
 }
 
-@media (max-width: 600px) {
+.retrieved-chunks h3 {
+    color: #39265f;
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.chunk-item {
+    padding: 20px;
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1px solid #e8e0f3;
+    border-left: 4px solid #8563d0;
+    border-radius: 11px;
+}
+
+.chunk-item strong {
+    display: block;
+    color: #6748a8;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.chunk-item p {
+    color: #5e536d;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chunk-item small {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #f0eaff;
+    color: #6948a8;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
     .knowledge-container {
-        width: 100%;
-        margin: 20px auto;
-        padding: 12px;
+        padding: 30px 16px;
     }
 
     .knowledge-container h1 {
-        font-size: 23px;
+        font-size: 27px;
     }
 
     .knowledge-subtitle {
         font-size: 13px;
-        margin-bottom: 20px;
+        line-height: 1.6;
     }
 
     .knowledge-card {
-        padding: 18px;
-        margin-bottom: 18px;
-        border-radius: 11px;
+        padding: 23px 18px;
+        margin-bottom: 22px;
+        border-radius: 14px;
     }
 
     .knowledge-card h2 {
-        font-size: 17px;
-        margin-bottom: 18px;
-    }
-
-    .knowledge-card input,
-    .knowledge-card textarea {
-        padding: 11px 12px;
-        font-size: 13px;
+        font-size: 19px;
     }
 
     .knowledge-card button {
         width: 100%;
     }
 
-    .uploaded-document,
     .rag-answer,
-    .retrieved-chunks {
-        padding: 15px;
-    }
-
-    .chunk-item {
-        padding: 13px;
+    .uploaded-document {
+        padding: 18px;
     }
 }
