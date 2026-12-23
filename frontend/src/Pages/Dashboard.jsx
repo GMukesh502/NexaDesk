@@ -15,15 +15,9 @@ const Dashboard = () => {
         try {
             const response = await API.get("tickets/");
             const data = response.data;
-
-            setTickets(
-                Array.isArray(data) ? data : data.results || []
-            );
+            setTickets(Array.isArray(data) ? data : data.results || []);
         } catch (error) {
-            console.log(
-                "Ticket fetching error:",
-                error.response?.data || error.message
-            );
+            console.log("Ticket fetching error:", error.response?.data || error.message);
         }
     }, []);
 
@@ -39,7 +33,6 @@ const Dashboard = () => {
             try {
                 const response = await API.get("accounts/profile/");
                 const profile = response.data;
-
                 setUser(profile);
 
                 if (profile.role === "CUSTOMER") {
@@ -52,7 +45,6 @@ const Dashboard = () => {
                     localStorage.removeItem("access");
                     localStorage.removeItem("refresh");
                     localStorage.removeItem("user");
-
                     window.dispatchEvent(new Event("authChanged"));
                     navigate("/login");
                 }
@@ -87,9 +79,7 @@ const Dashboard = () => {
         );
     }
 
-    if (!user) {
-        return null;
-    }
+    if (!user) return null;
 
     const isCustomer = user.role === "CUSTOMER";
     const isAdmin = user.role === "ADMIN";
@@ -101,42 +91,31 @@ const Dashboard = () => {
     ).length;
 
     const openTickets = tickets.filter(
-        ticket =>
-            ticket.status === "OPEN" ||
-            ticket.status === "IN_PROGRESS"
+        ticket => ["OPEN", "IN_PROGRESS"].includes(ticket.status)
     ).length;
 
     const recentTickets = [...tickets]
-        .sort((a, b) => {
-            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-        })
+        .sort((a, b) =>
+            new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        )
         .slice(0, 5);
 
     const getStatusClass = status => {
         switch (status) {
-            case "RESOLVED":
-                return "status-resolved";
-            case "IN_PROGRESS":
-                return "status-progress";
-            case "OPEN":
-                return "status-open";
-            default:
-                return "status-default";
+            case "RESOLVED": return "status-resolved";
+            case "IN_PROGRESS": return "status-progress";
+            case "OPEN": return "status-open";
+            default: return "status-default";
         }
     };
 
     const getPriorityClass = priority => {
         switch ((priority || "").toUpperCase()) {
-            case "URGENT":
-                return "priority-urgent";
-            case "HIGH":
-                return "priority-high";
-            case "MEDIUM":
-                return "priority-medium";
-            case "LOW":
-                return "priority-low";
-            default:
-                return "priority-default";
+            case "URGENT": return "priority-urgent";
+            case "HIGH": return "priority-high";
+            case "MEDIUM": return "priority-medium";
+            case "LOW": return "priority-low";
+            default: return "priority-default";
         }
     };
 
@@ -149,38 +128,18 @@ const Dashboard = () => {
                     <p className="sidebar-label">WORKSPACE</p>
 
                     <ul>
-                        <li>
-                            <Link to="/dashboard" className="active">
-                                <span>▦</span> Overview
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/tickets">
-                                <span>▤</span> All Tickets
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/live-chat">
-                                <span>◉</span> Live Chat
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/knowledge-base">
-                                <span>▣</span> Knowledge Base
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/analytics">
-                                <span>▥</span> Analytics
-                            </Link>
-                        </li>
+                        <li><Link to="/dashboard" className="active"><span>▦</span> Overview</Link></li>
+                        <li><Link to="/tickets"><span>▤</span> All Tickets</Link></li>
+                        <li><Link to="/live-chat"><span>◉</span> Live Chat</Link></li>
+                        <li><Link to="/knowledge-base"><span>▣</span> Knowledge Base</Link></li>
+                        <li><Link to="/analytics"><span>▥</span> Analytics</Link></li>
                     </ul>
                 </aside>
             )}
 
             <main className="dashboard-main">
 
-                <div className="dashboard-topbar">
+                <header className="dashboard-topbar">
                     <div>
                         <span className="breadcrumb">WORKSPACE / OVERVIEW</span>
                         <h1>Dashboard</h1>
@@ -195,30 +154,23 @@ const Dashboard = () => {
                             <span>{user.role}</span>
                         </div>
                     </div>
-                </div>
+                </header>
 
                 <section className="welcome-banner">
                     <div className="welcome-content">
                         <span className="welcome-label">YOUR SUPPORT CENTER</span>
-                        <h2>
-                            Welcome back, {user.username}!
-                        </h2>
+                        <h2>Welcome back, {user.username}!</h2>
                         <p>
                             Manage your support requests, track progress,
-                            and get help whenever you need it.
+                            and get assistance whenever you need it.
                         </p>
 
-                        {isCustomer && (
-                            <Link to="/create-ticket" className="welcome-button">
-                                + Create New Ticket
-                            </Link>
-                        )}
-
-                        {!isCustomer && (
-                            <Link to="/tickets" className="welcome-button">
-                                View All Tickets
-                            </Link>
-                        )}
+                        <Link
+                            to={isCustomer ? "/create-ticket" : "/tickets"}
+                            className="welcome-button"
+                        >
+                            {isCustomer ? "+ Create New Ticket" : "View All Tickets"}
+                        </Link>
                     </div>
 
                     <div className="welcome-decoration">
@@ -234,9 +186,9 @@ const Dashboard = () => {
                             <div className="section-heading">
                                 <div>
                                     <h2>Support Overview</h2>
-                                    <p>Track your support activity at a glance.</p>
+                                    <p>Here's an overview of your support activity.</p>
                                 </div>
-                                <Link to="/tickets" className="view-all-link">
+                                <Link to="/my-tickets" className="view-all-link">
                                     View all tickets →
                                 </Link>
                             </div>
@@ -244,20 +196,16 @@ const Dashboard = () => {
                             <div className="dashboard-cards">
 
                                 <div className="dashboard-card">
-                                    <div className="stat-icon purple-icon">
-                                        ▤
-                                    </div>
+                                    <div className="stat-icon purple-icon">▤</div>
                                     <div>
                                         <p>Total Tickets</p>
                                         <h3>{totalTickets}</h3>
-                                        <span>All your support requests</span>
+                                        <span>All support requests</span>
                                     </div>
                                 </div>
 
                                 <div className="dashboard-card">
-                                    <div className="stat-icon orange-icon">
-                                        ◷
-                                    </div>
+                                    <div className="stat-icon orange-icon">◷</div>
                                     <div>
                                         <p>Open Tickets</p>
                                         <h3>{openTickets}</h3>
@@ -266,9 +214,7 @@ const Dashboard = () => {
                                 </div>
 
                                 <div className="dashboard-card">
-                                    <div className="stat-icon green-icon">
-                                        ✓
-                                    </div>
+                                    <div className="stat-icon green-icon">✓</div>
                                     <div>
                                         <p>Resolved Tickets</p>
                                         <h3>{resolvedTickets}</h3>
@@ -279,53 +225,13 @@ const Dashboard = () => {
                             </div>
                         </section>
 
-                        <section className="dashboard-section">
-                            <div className="section-heading">
-                                <div>
-                                    <h2>Quick Actions</h2>
-                                    <p>What would you like to do today?</p>
-                                </div>
-                            </div>
-
-                            <div className="quick-actions">
-
-                                <Link to="/create-ticket" className="action-card">
-                                    <div className="action-icon purple-icon">+</div>
-                                    <div>
-                                        <h3>Create a Ticket</h3>
-                                        <p>Submit a new support request.</p>
-                                    </div>
-                                    <span className="action-arrow">→</span>
-                                </Link>
-
-                                <Link to="/live-chat" className="action-card">
-                                    <div className="action-icon blue-icon">◉</div>
-                                    <div>
-                                        <h3>Live Chat</h3>
-                                        <p>Connect with a support agent.</p>
-                                    </div>
-                                    <span className="action-arrow">→</span>
-                                </Link>
-
-                                <Link to="/knowledge-base" className="action-card">
-                                    <div className="action-icon green-icon">✧</div>
-                                    <div>
-                                        <h3>AI Knowledge Assistant</h3>
-                                        <p>Find answers to your questions.</p>
-                                    </div>
-                                    <span className="action-arrow">→</span>
-                                </Link>
-
-                            </div>
-                        </section>
-
                         <section className="dashboard-section recent-section">
                             <div className="section-heading">
                                 <div>
                                     <h2>Recent Tickets</h2>
-                                    <p>Keep track of your latest support requests.</p>
+                                    <p>Monitor the progress of your latest requests.</p>
                                 </div>
-                                <Link to="/tickets" className="view-all-link">
+                                <Link to="/my-tickets" className="view-all-link">
                                     View all →
                                 </Link>
                             </div>
@@ -347,7 +253,7 @@ const Dashboard = () => {
                                                 <tr key={ticket.id}>
                                                     <td>#{ticket.id}</td>
                                                     <td className="ticket-subject">
-                                                        {ticket.subject || "Support Request"}
+                                                        {ticket.title || "Support Request"}
                                                     </td>
                                                     <td>
                                                         <span className={`ticket-badge ${getPriorityClass(ticket.priority)}`}>
@@ -389,33 +295,32 @@ const Dashboard = () => {
                                 <p>Manage your customer support operations.</p>
                             </div>
                         </div>
-
-                        <div className="quick-actions">
-                            <Link to="/tickets" className="action-card">
-                                <div className="action-icon purple-icon">▤</div>
+                        <div className="workspace-actions">
+                            <Link to="/tickets" className="workspace-card">
+                                <span>▤</span>
                                 <div>
                                     <h3>Manage Tickets</h3>
                                     <p>Review and manage support requests.</p>
                                 </div>
-                                <span className="action-arrow">→</span>
+                                <b>→</b>
                             </Link>
 
-                            <Link to="/live-chat" className="action-card">
-                                <div className="action-icon blue-icon">◉</div>
+                            <Link to="/live-chat" className="workspace-card">
+                                <span>◉</span>
                                 <div>
                                     <h3>Live Chat</h3>
                                     <p>Manage customer conversations.</p>
                                 </div>
-                                <span className="action-arrow">→</span>
+                                <b>→</b>
                             </Link>
 
-                            <Link to="/analytics" className="action-card">
-                                <div className="action-icon green-icon">▥</div>
+                            <Link to="/analytics" className="workspace-card">
+                                <span>▥</span>
                                 <div>
                                     <h3>Analytics</h3>
                                     <p>Explore support performance.</p>
                                 </div>
-                                <span className="action-arrow">→</span>
+                                <b>→</b>
                             </Link>
                         </div>
                     </section>
