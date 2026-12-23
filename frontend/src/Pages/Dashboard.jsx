@@ -17,7 +17,10 @@ const Dashboard = () => {
             const data = response.data;
             setTickets(Array.isArray(data) ? data : data.results || []);
         } catch (error) {
-            console.log("Ticket fetching error:", error.response?.data || error.message);
+            console.log(
+                "Ticket fetching error:",
+                error.response?.data || error.message
+            );
         }
     }, []);
 
@@ -45,6 +48,7 @@ const Dashboard = () => {
                     localStorage.removeItem("access");
                     localStorage.removeItem("refresh");
                     localStorage.removeItem("user");
+
                     window.dispatchEvent(new Event("authChanged"));
                     navigate("/login");
                 }
@@ -94,31 +98,6 @@ const Dashboard = () => {
         ticket => ["OPEN", "IN_PROGRESS"].includes(ticket.status)
     ).length;
 
-    const recentTickets = [...tickets]
-        .sort((a, b) =>
-            new Date(b.created_at || 0) - new Date(a.created_at || 0)
-        )
-        .slice(0, 5);
-
-    const getStatusClass = status => {
-        switch (status) {
-            case "RESOLVED": return "status-resolved";
-            case "IN_PROGRESS": return "status-progress";
-            case "OPEN": return "status-open";
-            default: return "status-default";
-        }
-    };
-
-    const getPriorityClass = priority => {
-        switch ((priority || "").toUpperCase()) {
-            case "URGENT": return "priority-urgent";
-            case "HIGH": return "priority-high";
-            case "MEDIUM": return "priority-medium";
-            case "LOW": return "priority-low";
-            default: return "priority-default";
-        }
-    };
-
     return (
         <div className="dashboard-container">
 
@@ -128,11 +107,31 @@ const Dashboard = () => {
                     <p className="sidebar-label">WORKSPACE</p>
 
                     <ul>
-                        <li><Link to="/dashboard" className="active"><span>▦</span> Overview</Link></li>
-                        <li><Link to="/tickets"><span>▤</span> All Tickets</Link></li>
-                        <li><Link to="/live-chat"><span>◉</span> Live Chat</Link></li>
-                        <li><Link to="/knowledge-base"><span>▣</span> Knowledge Base</Link></li>
-                        <li><Link to="/analytics"><span>▥</span> Analytics</Link></li>
+                        <li>
+                            <Link to="/dashboard" className="active">
+                                <span>▦</span> Overview
+                            </Link>
+                        </li>
+                        <li>
+                            <Link to="/tickets">
+                                <span>▤</span> All Tickets
+                            </Link>
+                        </li>
+                        <li>
+                            <Link to="/live-chat">
+                                <span>◉</span> Live Chat
+                            </Link>
+                        </li>
+                        <li>
+                            <Link to="/knowledge-base">
+                                <span>▣</span> Knowledge Base
+                            </Link>
+                        </li>
+                        <li>
+                            <Link to="/analytics">
+                                <span>▥</span> Analytics
+                            </Link>
+                        </li>
                     </ul>
                 </aside>
             )}
@@ -141,7 +140,9 @@ const Dashboard = () => {
 
                 <header className="dashboard-topbar">
                     <div>
-                        <span className="breadcrumb">WORKSPACE / OVERVIEW</span>
+                        <span className="breadcrumb">
+                            WORKSPACE / OVERVIEW
+                        </span>
                         <h1>Dashboard</h1>
                     </div>
 
@@ -158,8 +159,12 @@ const Dashboard = () => {
 
                 <section className="welcome-banner">
                     <div className="welcome-content">
-                        <span className="welcome-label">YOUR SUPPORT CENTER</span>
+                        <span className="welcome-label">
+                            YOUR SUPPORT CENTER
+                        </span>
+
                         <h2>Welcome back, {user.username}!</h2>
+
                         <p>
                             Manage your support requests, track progress,
                             and get assistance whenever you need it.
@@ -169,7 +174,9 @@ const Dashboard = () => {
                             to={isCustomer ? "/create-ticket" : "/tickets"}
                             className="welcome-button"
                         >
-                            {isCustomer ? "+ Create New Ticket" : "View All Tickets"}
+                            {isCustomer
+                                ? "+ Create New Ticket"
+                                : "View All Tickets"}
                         </Link>
                     </div>
 
@@ -181,126 +188,84 @@ const Dashboard = () => {
                 </section>
 
                 {isCustomer && (
-                    <>
-                        <section className="dashboard-section">
-                            <div className="section-heading">
+                    <section className="dashboard-section">
+
+                        <div className="section-heading">
+                            <div>
+                                <h2>Support Overview</h2>
+                                <p>
+                                    Here's an overview of your support activity.
+                                </p>
+                            </div>
+
+                            <Link
+                                to="/my-tickets"
+                                className="view-all-link"
+                            >
+                                View all tickets →
+                            </Link>
+                        </div>
+
+                        <div className="dashboard-cards">
+
+                            <div className="dashboard-card">
+                                <div className="stat-icon purple-icon">
+                                    ▤
+                                </div>
                                 <div>
-                                    <h2>Support Overview</h2>
-                                    <p>Here's an overview of your support activity.</p>
+                                    <p>Total Tickets</p>
+                                    <h3>{totalTickets}</h3>
+                                    <span>All support requests</span>
                                 </div>
-                                <Link to="/my-tickets" className="view-all-link">
-                                    View all tickets →
-                                </Link>
                             </div>
 
-                            <div className="dashboard-cards">
-
-                                <div className="dashboard-card">
-                                    <div className="stat-icon purple-icon">▤</div>
-                                    <div>
-                                        <p>Total Tickets</p>
-                                        <h3>{totalTickets}</h3>
-                                        <span>All support requests</span>
-                                    </div>
+                            <div className="dashboard-card">
+                                <div className="stat-icon orange-icon">
+                                    ◷
                                 </div>
-
-                                <div className="dashboard-card">
-                                    <div className="stat-icon orange-icon">◷</div>
-                                    <div>
-                                        <p>Open Tickets</p>
-                                        <h3>{openTickets}</h3>
-                                        <span>Awaiting resolution</span>
-                                    </div>
-                                </div>
-
-                                <div className="dashboard-card">
-                                    <div className="stat-icon green-icon">✓</div>
-                                    <div>
-                                        <p>Resolved Tickets</p>
-                                        <h3>{resolvedTickets}</h3>
-                                        <span>Successfully completed</span>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </section>
-
-                        <section className="dashboard-section recent-section">
-                            <div className="section-heading">
                                 <div>
-                                    <h2>Recent Tickets</h2>
-                                    <p>Monitor the progress of your latest requests.</p>
+                                    <p>Open Tickets</p>
+                                    <h3>{openTickets}</h3>
+                                    <span>Awaiting resolution</span>
                                 </div>
-                                <Link to="/my-tickets" className="view-all-link">
-                                    View all →
-                                </Link>
                             </div>
 
-                            {recentTickets.length > 0 ? (
-                                <div className="ticket-table-wrapper">
-                                    <table className="ticket-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Ticket ID</th>
-                                                <th>Subject</th>
-                                                <th>Priority</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
+                            <div className="dashboard-card">
+                                <div className="stat-icon green-icon">
+                                    ✓
+                                </div>
+                                <div>
+                                    <p>Resolved Tickets</p>
+                                    <h3>{resolvedTickets}</h3>
+                                    <span>Successfully completed</span>
+                                </div>
+                            </div>
 
-                                        <tbody>
-                                            {recentTickets.map(ticket => (
-                                                <tr key={ticket.id}>
-                                                    <td>#{ticket.id}</td>
-                                                    <td className="ticket-subject">
-                                                        {ticket.title || "Support Request"}
-                                                    </td>
-                                                    <td>
-                                                        <span className={`ticket-badge ${getPriorityClass(ticket.priority)}`}>
-                                                            {ticket.priority || "N/A"}
-                                                        </span>
-                                                    </td>
-                                                    <td>
-                                                        <span className={`ticket-badge ${getStatusClass(ticket.status)}`}>
-                                                            {(ticket.status || "UNKNOWN").replace("_", " ")}
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
-                                <div className="empty-tickets">
-                                    <div className="empty-ticket-icon">▤</div>
-                                    <h3>No tickets yet</h3>
-                                    <p>
-                                        You haven't submitted any support requests.
-                                        Create your first ticket to get started.
-                                    </p>
-                                    <Link to="/create-ticket" className="empty-ticket-button">
-                                        Create Your First Ticket
-                                    </Link>
-                                </div>
-                            )}
-                        </section>
-                    </>
+                        </div>
+                    </section>
                 )}
 
                 {!isCustomer && (
                     <section className="dashboard-section">
+
                         <div className="section-heading">
                             <div>
                                 <h2>Workspace</h2>
-                                <p>Manage your customer support operations.</p>
+                                <p>
+                                    Manage your customer support operations.
+                                </p>
                             </div>
                         </div>
+
                         <div className="workspace-actions">
+
                             <Link to="/tickets" className="workspace-card">
                                 <span>▤</span>
                                 <div>
                                     <h3>Manage Tickets</h3>
-                                    <p>Review and manage support requests.</p>
+                                    <p>
+                                        Review and manage support requests.
+                                    </p>
                                 </div>
                                 <b>→</b>
                             </Link>
@@ -309,7 +274,9 @@ const Dashboard = () => {
                                 <span>◉</span>
                                 <div>
                                     <h3>Live Chat</h3>
-                                    <p>Manage customer conversations.</p>
+                                    <p>
+                                        Manage customer conversations.
+                                    </p>
                                 </div>
                                 <b>→</b>
                             </Link>
@@ -318,17 +285,22 @@ const Dashboard = () => {
                                 <span>▥</span>
                                 <div>
                                     <h3>Analytics</h3>
-                                    <p>Explore support performance.</p>
+                                    <p>
+                                        Explore support performance.
+                                    </p>
                                 </div>
                                 <b>→</b>
                             </Link>
+
                         </div>
                     </section>
                 )}
 
                 <footer className="dashboard-footer">
                     <span>© 2026 NexaDesk</span>
-                    <span>AI-Powered Customer Support Platform</span>
+                    <span>
+                        AI-Powered Customer Support Platform
+                    </span>
                 </footer>
 
             </main>
