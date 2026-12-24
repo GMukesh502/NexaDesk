@@ -1,6 +1,6 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import API from "../api/axios";
 import "./Register.css";
 
@@ -10,400 +10,331 @@ const Register = () => {
     const [formData, setFormData] = useState({
         username: "",
         email: "",
-        password: ""
+        password: "",
     });
 
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
     const handleChange = (e) => {
         setFormData({
             ...formData,
-            [e.target.name]: e.target.value
+            [e.target.name]: e.target.value,
         });
-
-        setError("");
-        setMessage("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        setLoading(true);
         setError("");
-        setMessage("");
+        setSuccess("");
+        setLoading(true);
 
         try {
-            const response = await API.post(
-                "accounts/register/",
-                formData
-            );
+            const response = await API.post("accounts/register/", formData);
 
-            setMessage(
-                response.data.message || "Account created successfully!"
+            setSuccess(
+                response.data.message || "Your account has been created successfully."
             );
 
             setFormData({
                 username: "",
                 email: "",
-                password: ""
+                password: "",
             });
 
             setTimeout(() => {
                 navigate("/login");
             }, 1800);
-
-        } catch (error) {
-            console.log(error.response?.data);
-
-            const data = error.response?.data;
+        } catch (err) {
+            const data = err.response?.data;
 
             if (data && typeof data === "object") {
-                const errorMessages = Object.entries(data)
+                const messages = Object.entries(data)
                     .map(([field, value]) => {
                         const message = Array.isArray(value)
-                            ? value.join(", ")
+                            ? value.join(" ")
                             : String(value);
 
                         return `${field}: ${message}`;
-                    });
+                    })
+                    .join(" ");
 
-                setError(
-                    errorMessages.join(" | ") || "Registration failed."
-                );
+                setError(messages || "Registration failed. Please try again.");
             } else {
                 setError("Registration failed. Please try again.");
             }
-
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="register-page">
+        <div className="auth-page register-page">
+            <div className="auth-background">
+                <motion.div
+                    className="orb orb-one"
+                    animate={{ y: [0, -30, 0], x: [0, 15, 0] }}
+                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <motion.div
+                    className="orb orb-two"
+                    animate={{ y: [0, 25, 0], x: [0, -20, 0] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <motion.div
+                    className="orb orb-three"
+                    animate={{ rotate: [0, 180, 360], scale: [1, 1.15, 1] }}
+                    transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+                />
+                <motion.div
+                    className="floating-ring ring-one"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+                />
+                <motion.div
+                    className="floating-ring ring-two"
+                    animate={{ rotate: -360 }}
+                    transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+                />
 
-            {/* LEFT BRANDING SECTION */}
+                <div className="background-grid" />
+                <div className="background-glow glow-left" />
+                <div className="background-glow glow-right" />
+            </div>
 
-            <div className="register-brand-section">
-
-                <div className="register-brand-content">
-
-                    <Link to="/" className="register-brand-logo">
-                        <span className="register-logo-icon">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path
-                                    d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V15.5C20 16.33 19.33 17 18.5 17H11L6 21V17H5.5C4.67 17 4 16.33 4 15.5V5.5Z"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinejoin="round"
-                                />
-                                <path
-                                    d="M8 9H16M8 12.5H13"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                        </span>
-
-                        <span>
-                            Nexa<span className="register-brand-highlight">Desk</span>
-                        </span>
+            <motion.div
+                className="auth-shell register-shell"
+                initial={{ opacity: 0, y: 35, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+            >
+                <motion.section
+                    className="auth-showcase"
+                    initial={{ opacity: 0, x: -45 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.15 }}
+                >
+                    <Link to="/" className="auth-brand">
+                        <span className="auth-brand-icon">N</span>
+                        <span>NexaDesk</span>
                     </Link>
 
-                    <div className="register-brand-message">
-
-                        <span className="register-brand-tag">
-                            <span className="register-brand-dot"></span>
-                            JOIN THE NEXADESK COMMUNITY
-                        </span>
+                    <div className="showcase-content">
+                        <div className="showcase-tag">
+                            <span className="status-dot" />
+                            YOUR SUPPORT WORKSPACE
+                        </div>
 
                         <h1>
-                            Start your
+                            Better support
                             <br />
-                            journey with
-                            <br />
-                            <span>smarter support.</span>
+                            <span>starts here.</span>
                         </h1>
 
-                        <p>
-                            Create your account and experience intelligent
-                            customer support with AI-powered conversations,
-                            efficient ticket management, and seamless assistance.
+                        <p className="showcase-description">
+                            Create your NexaDesk account and experience a smarter
+                            way to manage customer support.
                         </p>
 
-                    </div>
+                        <div className="register-visual">
+                            <motion.div
+                                className="visual-card visual-card-main"
+                                animate={{ y: [0, -10, 0] }}
+                                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                            >
+                                <div className="visual-card-top">
+                                    <span className="visual-dot" />
+                                    <span className="visual-dot" />
+                                    <span className="visual-dot" />
+                                    <span className="visual-card-label">NEXADESK AI</span>
+                                </div>
+                                <div className="visual-chat-line line-long" />
+                                <div className="visual-chat-line line-short" />
+                                <div className="visual-ai-response">
+                                    <span>✦</span>
+                                    Your support assistant is ready.
+                                </div>
+                                <div className="visual-chat-line line-medium" />
+                            </motion.div>
 
-                    <div className="register-benefits">
+                            <motion.div
+                                className="visual-floating-icon floating-icon-one"
+                                animate={{ y: [0, -12, 0], rotate: [0, 8, 0] }}
+                                transition={{ duration: 3.5, repeat: Infinity }}
+                            >
+                                ✦
+                            </motion.div>
 
-                        <div className="register-benefit">
-                            <span className="register-benefit-icon">✓</span>
-                            AI-powered customer assistance
+                            <motion.div
+                                className="visual-floating-icon floating-icon-two"
+                                animate={{ y: [0, 12, 0], rotate: [0, -8, 0] }}
+                                transition={{ duration: 4, repeat: Infinity }}
+                            >
+                                ◈
+                            </motion.div>
                         </div>
 
-                        <div className="register-benefit">
-                            <span className="register-benefit-icon">✓</span>
-                            Easy ticket management
+                        <div className="register-benefits">
+                            <div className="register-benefit">
+                                <span>01</span>
+                                <p>Simple ticket management</p>
+                            </div>
+                            <div className="register-benefit">
+                                <span>02</span>
+                                <p>AI-powered knowledge assistance</p>
+                            </div>
+                            <div className="register-benefit">
+                                <span>03</span>
+                                <p>Connected customer conversations</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="showcase-footer">
+                        <span>Start your smarter support journey.</span>
+                        <span className="footer-decoration">NEXADESK © 2026</span>
+                    </div>
+                </motion.section>
+
+                <motion.section
+                    className="auth-form-section"
+                    initial={{ opacity: 0, x: 45 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.25 }}
+                >
+                    <motion.div
+                        className="auth-card register-card"
+                        whileHover={{ y: -3 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <div className="mobile-auth-brand">
+                            <span className="auth-brand-icon">N</span>
+                            <span>NexaDesk</span>
                         </div>
 
-                        <div className="register-benefit">
-                            <span className="register-benefit-icon">✓</span>
-                            Seamless support experience
+                        <div className="auth-card-heading">
+                            <span className="auth-eyebrow">GET STARTED</span>
+                            <h2>Create your account</h2>
+                            <p>Join NexaDesk and make support simpler.</p>
                         </div>
 
-                    </div>
-
-                </div>
-
-                <div className="register-brand-footer">
-                    Intelligent Support. Faster Resolutions.
-                </div>
-
-            </div>
-
-            {/* RIGHT REGISTER SECTION */}
-
-            <div className="register-form-section">
-
-                <div className="register-card">
-
-                    <div className="register-mobile-brand">
-                        <span className="register-logo-icon">
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path
-                                    d="M4 5.5C4 4.67 4.67 4 5.5 4H18.5C19.33 4 20 4.67 20 5.5V15.5C20 16.33 19.33 17 18.5 17H11L6 21V17H5.5C4.67 17 4 16.33 4 15.5V5.5Z"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinejoin="round"
-                                />
-                                <path
-                                    d="M8 9H16M8 12.5H13"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                        </span>
-
-                        <span className="register-mobile-brand-name">
-                            Nexa<span>Desk</span>
-                        </span>
-                    </div>
-
-                    <div className="register-heading">
-
-                        <span className="register-welcome-label">
-                            GET STARTED
-                        </span>
-
-                        <h2>Create your account</h2>
-
-                        <p>
-                            Join NexaDesk and get started with smarter support.
-                        </p>
-
-                    </div>
-
-                    <form onSubmit={handleSubmit}>
-
-                        {/* USERNAME */}
-
-                        <div className="register-form-group">
-
-                            <label htmlFor="register-username">
-                                Username
-                            </label>
-
-                            <div className="register-input-wrapper">
-
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <circle
-                                        cx="12"
-                                        cy="8"
-                                        r="4"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
+                        <form onSubmit={handleSubmit}>
+                            <div className="auth-input-group">
+                                <label htmlFor="username">Username</label>
+                                <div className="auth-input-wrap">
+                                    <span className="auth-input-icon">◎</span>
+                                    <input
+                                        id="username"
+                                        type="text"
+                                        name="username"
+                                        placeholder="Choose a username"
+                                        value={formData.username}
+                                        onChange={handleChange}
+                                        autoComplete="username"
+                                        required
                                     />
-                                    <path
-                                        d="M4 21C4 16.58 7.58 13 12 13C16.42 13 20 16.58 20 21"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-
-                                <input
-                                    id="register-username"
-                                    type="text"
-                                    name="username"
-                                    placeholder="Choose a username"
-                                    value={formData.username}
-                                    onChange={handleChange}
-                                    autoComplete="username"
-                                    required
-                                />
-
+                                </div>
                             </div>
 
-                        </div>
-
-                        {/* EMAIL */}
-
-                        <div className="register-form-group">
-
-                            <label htmlFor="register-email">
-                                Email Address
-                            </label>
-
-                            <div className="register-input-wrapper">
-
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <rect
-                                        x="3"
-                                        y="5"
-                                        width="18"
-                                        height="14"
-                                        rx="2"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
+                            <div className="auth-input-group">
+                                <label htmlFor="email">Email address</label>
+                                <div className="auth-input-wrap">
+                                    <span className="auth-input-icon">✉</span>
+                                    <input
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        placeholder="Enter your email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        autoComplete="email"
+                                        required
                                     />
-                                    <path
-                                        d="M3 7L12 13L21 7"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-
-                                <input
-                                    id="register-email"
-                                    type="email"
-                                    name="email"
-                                    placeholder="Enter your email address"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    autoComplete="email"
-                                    required
-                                />
-
+                                </div>
                             </div>
 
-                        </div>
-
-                        {/* PASSWORD */}
-
-                        <div className="register-form-group">
-
-                            <label htmlFor="register-password">
-                                Password
-                            </label>
-
-                            <div className="register-input-wrapper">
-
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <rect
-                                        x="4"
-                                        y="10"
-                                        width="16"
-                                        height="11"
-                                        rx="2"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
+                            <div className="auth-input-group">
+                                <label htmlFor="password">Password</label>
+                                <div className="auth-input-wrap">
+                                    <span className="auth-input-icon">⌑</span>
+                                    <input
+                                        id="password"
+                                        type={showPassword ? "text" : "password"}
+                                        name="password"
+                                        placeholder="Create a password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        autoComplete="new-password"
+                                        required
                                     />
-                                    <path
-                                        d="M8 10V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V10"
-                                        stroke="currentColor"
-                                        strokeWidth="1.7"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
 
-                                <input
-                                    id="register-password"
-                                    type={showPassword ? "text" : "password"}
-                                    name="password"
-                                    placeholder="Create a password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    autoComplete="new-password"
-                                    required
-                                />
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={
+                                            showPassword ? "Hide password" : "Show password"
+                                        }
+                                    >
+                                        {showPassword ? "Hide" : "Show"}
+                                    </button>
+                                </div>
+                            </div>
 
-                                <button
-                                    type="button"
-                                    className="register-password-toggle"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    aria-label={
-                                        showPassword ? "Hide password" : "Show password"
-                                    }
+                            {error && (
+                                <motion.div
+                                    className="auth-message auth-error"
+                                    initial={{ opacity: 0, y: -8 }}
+                                    animate={{ opacity: 1, y: 0 }}
                                 >
-                                    {showPassword ? "Hide" : "Show"}
-                                </button>
+                                    {error}
+                                </motion.div>
+                            )}
 
-                            </div>
+                            {success && (
+                                <motion.div
+                                    className="auth-message auth-success"
+                                    initial={{ opacity: 0, y: -8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                >
+                                    {success}
+                                </motion.div>
+                            )}
 
+                            <motion.button
+                                type="submit"
+                                className="auth-submit"
+                                disabled={loading || Boolean(success)}
+                                whileHover={{ scale: loading ? 1 : 1.02 }}
+                                whileTap={{ scale: loading ? 1 : 0.98 }}
+                            >
+                                <span>
+                                    {loading ? "Creating account..." : "Create my account"}
+                                </span>
+                                {!loading && <span className="submit-arrow">→</span>}
+                            </motion.button>
+                        </form>
+
+                        <div className="auth-separator">
+                            <span />
+                            <p>ALREADY A MEMBER?</p>
+                            <span />
                         </div>
 
-                        {/* SUCCESS MESSAGE */}
+                        <p className="auth-switch">
+                            Already have an account? <Link to="/login">Sign in</Link>
+                        </p>
 
-                        {message && (
-                            <div className="register-success" role="status">
-                                <span>✓</span>
-                                {message}
-                            </div>
-                        )}
-
-                        {/* ERROR MESSAGE */}
-
-                        {error && (
-                            <div className="register-error" role="alert">
-                                <span>!</span>
-                                {error}
-                            </div>
-                        )}
-
-                        {/* SUBMIT */}
-
-                        <button
-                            type="submit"
-                            className="register-submit-btn"
-                            disabled={loading}
-                        >
-                            {loading ? "Creating Account..." : "Create Account"}
-
-                            {!loading && (
-                                <span className="register-submit-arrow">
-                                    →
-                                </span>
-                            )}
-                        </button>
-
-                    </form>
-
-                    <div className="register-divider">
-                        <span></span>
-                        <p>SECURE REGISTRATION</p>
-                        <span></span>
-                    </div>
-
-                    <div className="register-login-link">
-                        Already have an account?
-                        {" "}
-                        <Link to="/login">Sign in</Link>
-                    </div>
-
-                    <p className="register-security">
-                        Your information is securely handled.
-                    </p>
-
-                </div>
-
-            </div>
-
+                        <div className="auth-security">
+                            <span>⌑</span>
+                            Your information is securely handled
+                        </div>
+                    </motion.div>
+                </motion.section>
+            </motion.div>
         </div>
     );
 };

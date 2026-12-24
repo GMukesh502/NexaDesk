@@ -1,6 +1,7 @@
 
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import API from "../api/axios";
 import "./Login.css";
 
@@ -10,22 +11,26 @@ const Login = () => {
 
     const [formData, setFormData] = useState({
         username: "",
-        password: ""
+        password: "",
     });
 
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    const floatingItems = [
+        "orb orb-one",
+        "orb orb-two",
+        "orb orb-three",
+        "floating-ring ring-one",
+        "floating-ring ring-two",
+    ];
+
     const handleChange = (e) => {
-        const { name, value } = e.target;
-
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-
-        if (error) setError("");
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
     };
 
     const handleSubmit = async (e) => {
@@ -33,32 +38,14 @@ const Login = () => {
 
         if (submitting.current) return;
 
-        const username = formData.username.trim();
-        const password = formData.password;
-
-        if (!username || !password) {
-            setError("Please enter your username and password.");
-            return;
-        }
-
-        submitting.current = true;
-        setLoading(true);
         setError("");
+        setLoading(true);
+        submitting.current = true;
 
         try {
-            const response = await API.post(
-                "accounts/login/",
-                {
-                    username,
-                    password
-                }
-            );
+            const response = await API.post("accounts/login/", formData);
 
             const { access, refresh, user } = response.data;
-
-            if (!access || !refresh || !user) {
-                throw new Error("Invalid login response from server.");
-            }
 
             localStorage.setItem("access", access);
             localStorage.setItem("refresh", refresh);
@@ -67,126 +54,194 @@ const Login = () => {
             window.dispatchEvent(new Event("authChanged"));
 
             if (user.role === "AGENT") {
-                navigate("/agent-dashboard", { replace: true });
-            } else if (
-                user.role === "CUSTOMER" ||
-                user.role === "ADMIN"
-            ) {
-                navigate("/dashboard", { replace: true });
+                navigate("/agent-dashboard");
+            } else if (user.role === "CUSTOMER" || user.role === "ADMIN") {
+                navigate("/dashboard");
             } else {
-                navigate("/", { replace: true });
+                navigate("/");
             }
-
         } catch (err) {
-            console.error("Login error:", err);
-
-            if (err.response) {
-                setError(
-                    err.response.data?.detail ||
-                    err.response.data?.error ||
-                    "Invalid username or password. Please try again."
-                );
-            } else if (err.message === "Invalid login response from server.") {
-                setError(err.message);
-            } else {
-                setError(
-                    "Unable to connect to the server. Please try again."
-                );
-            }
-
+            setError(
+                err.response?.data?.detail ||
+                err.response?.data?.message ||
+                "Invalid username or password. Please try again."
+            );
         } finally {
-            submitting.current = false;
             setLoading(false);
+            submitting.current = false;
         }
     };
 
     return (
-        <div className="login-page">
-            <div className="login-background-shape shape-one"></div>
-            <div className="login-background-shape shape-two"></div>
+        <div className="auth-page login-page">
+            <div className="auth-background">
+                <div className="background-grid" />
 
-            <div className="login-layout">
+                <div className="background-glow glow-left" />
+                <div className="background-glow glow-right" />
+                <div className="background-glow glow-bottom" />
 
-                <div className="login-intro">
-                    <Link to="/" className="login-brand">
-                        <div className="brand-symbol">N</div>
+                {floatingItems.map((className, index) => (
+                    <motion.div
+                        key={className}
+                        className={className}
+                        animate={{
+                            y: [0, -25, 0],
+                            x: [0, index % 2 === 0 ? 12 : -12, 0],
+                            rotate: [0, index % 2 === 0 ? 15 : -15, 0],
+                        }}
+                        transition={{
+                            duration: 6 + index * 1.5,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                            delay: index * 0.4,
+                        }}
+                    />
+                ))}
+
+                <div className="light-particles">
+                    {Array.from({ length: 18 }).map((_, index) => (
+                        <motion.span
+                            key={index}
+                            className="light-particle"
+                            style={{
+                                left: `${(index * 37 + 9) % 100}%`,
+                                top: `${(index * 53 + 7) % 100}%`,
+                            }}
+                            animate={{
+                                y: [0, -35, 0],
+                                opacity: [0.15, 0.8, 0.15],
+                                scale: [0.7, 1.3, 0.7],
+                            }}
+                            transition={{
+                                duration: 4 + (index % 5),
+                                repeat: Infinity,
+                                delay: index * 0.25,
+                                ease: "easeInOut",
+                            }}
+                        />
+                    ))}
+                </div>
+            </div>
+
+            <motion.div
+                className="auth-shell"
+                initial={{ opacity: 0, y: 35, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+            >
+                <motion.section
+                    className="auth-showcase"
+                    initial={{ opacity: 0, x: -40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.15 }}
+                >
+                    <Link to="/" className="auth-brand">
+                        <span className="auth-brand-icon">N</span>
                         <span>NexaDesk</span>
                     </Link>
 
-                    <div className="intro-content">
-                        <span className="intro-label">
-                            WELCOME BACK
-                        </span>
+                    <div className="showcase-content">
+                        <motion.div
+                            className="showcase-tag"
+                            animate={{ y: [0, -4, 0] }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                            }}
+                        >
+                            <span className="status-dot" />
+                            AI-POWERED CUSTOMER SUPPORT
+                        </motion.div>
 
                         <h1>
-                            Great support
-                            <span> starts here.</span>
+                            Support that
+                            <br />
+                            <span>moves forward.</span>
                         </h1>
 
-                        <p>
-                            Manage conversations, resolve customer issues,
-                            and deliver better experiences with intelligent
-                            customer support.
+                        <p className="showcase-description">
+                            One intelligent workspace to manage conversations,
+                            resolve customer issues, and deliver better support
+                            experiences.
                         </p>
 
-                        <div className="intro-points">
-                            <div>
-                                <span className="point-check">✓</span>
-                                AI-powered customer assistance
-                            </div>
+                        <div className="showcase-features">
+                            <motion.div
+                                className="showcase-feature"
+                                initial={{ opacity: 0, x: -15 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.4 }}
+                            >
+                                <span className="feature-icon">✦</span>
+                                <div>
+                                    <h3>Intelligent assistance</h3>
+                                    <p>Get answers with AI-powered support.</p>
+                                </div>
+                            </motion.div>
 
-                            <div>
-                                <span className="point-check">✓</span>
-                                Centralized ticket management
-                            </div>
+                            <motion.div
+                                className="showcase-feature"
+                                initial={{ opacity: 0, x: -15 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.55 }}
+                            >
+                                <span className="feature-icon">◈</span>
+                                <div>
+                                    <h3>Organized support</h3>
+                                    <p>Keep every ticket and conversation together.</p>
+                                </div>
+                            </motion.div>
 
-                            <div>
-                                <span className="point-check">✓</span>
-                                Smarter support analytics
-                            </div>
+                            <motion.div
+                                className="showcase-feature"
+                                initial={{ opacity: 0, x: -15 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.7 }}
+                            >
+                                <span className="feature-icon">⌁</span>
+                                <div>
+                                    <h3>Real-time collaboration</h3>
+                                    <p>Connect customers and support agents.</p>
+                                </div>
+                            </motion.div>
                         </div>
                     </div>
 
-                    <div className="intro-footer">
-                        Intelligent Support. Faster Resolutions.
+                    <div className="showcase-footer">
+                        <span>Intelligent support. Simplified.</span>
+                        <span className="footer-decoration">NEXADESK © 2026</span>
                     </div>
-                </div>
+                </motion.section>
 
-                <div className="login-form-area">
-                    <div className="login-card">
-
-                        <div className="mobile-brand">
-                            <div className="brand-symbol">N</div>
+                <motion.section
+                    className="auth-form-section"
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.25 }}
+                >
+                    <motion.div
+                        className="auth-card"
+                        whileHover={{ y: -4 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <div className="mobile-auth-brand">
+                            <span className="auth-brand-icon">N</span>
                             <span>NexaDesk</span>
                         </div>
 
-                        <div className="login-heading">
-                            <span className="form-label">YOUR ACCOUNT</span>
-                            <h2>Sign in</h2>
-                            <p>
-                                Enter your credentials to access your account.
-                            </p>
+                        <div className="auth-card-heading">
+                            <span className="auth-eyebrow">WELCOME BACK</span>
+                            <h2>Sign in to NexaDesk</h2>
+                            <p>Enter your details to access your workspace.</p>
                         </div>
 
-                        {error && (
-                            <div className="login-error" role="alert">
-                                <span>!</span>
-                                {error}
-                            </div>
-                        )}
-
                         <form onSubmit={handleSubmit}>
-                            <div className="login-field">
+                            <div className="auth-input-group">
                                 <label htmlFor="username">Username</label>
-
-                                <div className="login-input-wrapper">
-                                    <span className="input-icon">
-                                        <svg viewBox="0 0 24 24">
-                                            <circle cx="12" cy="8" r="4" />
-                                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                                        </svg>
-                                    </span>
-
+                                <div className="auth-input-wrap">
+                                    <span className="auth-input-icon">◎</span>
                                     <input
                                         id="username"
                                         type="text"
@@ -195,23 +250,15 @@ const Login = () => {
                                         value={formData.username}
                                         onChange={handleChange}
                                         autoComplete="username"
-                                        disabled={loading}
                                         required
                                     />
                                 </div>
                             </div>
 
-                            <div className="login-field">
+                            <div className="auth-input-group">
                                 <label htmlFor="password">Password</label>
-
-                                <div className="login-input-wrapper">
-                                    <span className="input-icon">
-                                        <svg viewBox="0 0 24 24">
-                                            <rect x="4" y="10" width="16" height="11" rx="2" />
-                                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                                        </svg>
-                                    </span>
-
+                                <div className="auth-input-wrap">
+                                    <span className="auth-input-icon">⌑</span>
                                     <input
                                         id="password"
                                         type={showPassword ? "text" : "password"}
@@ -220,50 +267,63 @@ const Login = () => {
                                         value={formData.password}
                                         onChange={handleChange}
                                         autoComplete="current-password"
-                                        disabled={loading}
                                         required
                                     />
 
                                     <button
                                         type="button"
                                         className="password-toggle"
-                                        onClick={() => setShowPassword(prev => !prev)}
-                                        disabled={loading}
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        aria-label={
+                                            showPassword ? "Hide password" : "Show password"
+                                        }
                                     >
                                         {showPassword ? "Hide" : "Show"}
                                     </button>
                                 </div>
                             </div>
 
-                            <button
+                            {error && (
+                                <motion.div
+                                    className="auth-message auth-error"
+                                    initial={{ opacity: 0, y: -8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                >
+                                    {error}
+                                </motion.div>
+                            )}
+
+                            <motion.button
                                 type="submit"
-                                className="login-submit"
+                                className="auth-submit"
                                 disabled={loading}
+                                whileHover={{ scale: loading ? 1 : 1.02 }}
+                                whileTap={{ scale: loading ? 1 : 0.98 }}
                             >
-                                {loading ? "Signing in..." : "Sign In"}
-                                {!loading && <span>→</span>}
-                            </button>
+                                <span>
+                                    {loading ? "Signing in..." : "Sign in to your account"}
+                                </span>
+                                {!loading && <span className="submit-arrow">→</span>}
+                            </motion.button>
                         </form>
 
-                        <div className="login-divider">
-                            <span></span>
+                        <div className="auth-separator">
+                            <span />
                             <p>NEW TO NEXADESK?</p>
-                            <span></span>
+                            <span />
                         </div>
 
-                        <p className="register-prompt">
-                            Don't have an account?
-                            <Link to="/register"> Create account</Link>
+                        <p className="auth-switch">
+                            Don't have an account? <Link to="/register">Create account</Link>
                         </p>
 
-                    </div>
-
-                    <p className="login-copyright">
-                        © {new Date().getFullYear()} NexaDesk. All rights reserved.
-                    </p>
-                </div>
-
-            </div>
+                        <div className="auth-security">
+                            <span>⌑</span>
+                            Your workspace is protected
+                        </div>
+                    </motion.div>
+                </motion.section>
+            </motion.div>
         </div>
     );
 };
