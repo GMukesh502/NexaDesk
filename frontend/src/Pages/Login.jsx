@@ -1,11 +1,12 @@
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../api/axios";
 import "./Login.css";
 
 const Login = () => {
     const navigate = useNavigate();
+    const submitting = useRef(false);
 
     const [formData, setFormData] = useState({
         username: "",
@@ -17,51 +18,84 @@ const Login = () => {
     const [error, setError] = useState("");
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
-        setError("");
+        const { name, value } = e.target;
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        if (error) setError("");
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!formData.username.trim() || !formData.password) {
+        if (submitting.current) return;
+
+        const username = formData.username.trim();
+        const password = formData.password;
+
+        if (!username || !password) {
             setError("Please enter your username and password.");
             return;
         }
 
+        submitting.current = true;
+        setLoading(true);
+        setError("");
+
         try {
-            setLoading(true);
-            setError("");
+            const response = await API.post(
+                "accounts/login/",
+                {
+                    username,
+                    password
+                }
+            );
 
-            const response = await API.post("accounts/login/", formData);
+            const { access, refresh, user } = response.data;
 
-            localStorage.setItem("access", response.data.access);
-            localStorage.setItem("refresh", response.data.refresh);
-            localStorage.setItem("user", JSON.stringify(response.data.user));
+            if (!access || !refresh || !user) {
+                throw new Error("Invalid login response from server.");
+            }
+
+            localStorage.setItem("access", access);
+            localStorage.setItem("refresh", refresh);
+            localStorage.setItem("user", JSON.stringify(user));
 
             window.dispatchEvent(new Event("authChanged"));
 
-            const role = response.data.user.role;
-
-            if (role === "AGENT") {
-                navigate("/agent-dashboard");
-            } else if (role === "CUSTOMER") {
-                navigate("/dashboard");
-            } else if (role === "ADMIN") {
-                navigate("/dashboard");
+            if (user.role === "AGENT") {
+                navigate("/agent-dashboard", { replace: true });
+            } else if (
+                user.role === "CUSTOMER" ||
+                user.role === "ADMIN"
+            ) {
+                navigate("/dashboard", { replace: true });
             } else {
-                navigate("/");
+                navigate("/", { replace: true });
             }
-        } catch (err) {
-            const message = err.response?.data?.detail ||
-                err.response?.data?.error ||
-                "Invalid username or password. Please try again.";
 
-            setError(message);
+        } catch (err) {
+            console.error("Login error:", err);
+
+            if (err.response) {
+                setError(
+                    err.response.data?.detail ||
+                    err.response.data?.error ||
+                    "Invalid username or password. Please try again."
+                );
+            } else if (err.message === "Invalid login response from server.") {
+                setError(err.message);
+            } else {
+                setError(
+                    "Unable to connect to the server. Please try again."
+                );
+            }
+
         } finally {
+            submitting.current = false;
             setLoading(false);
         }
     };
@@ -135,7 +169,7 @@ const Login = () => {
                         </div>
 
                         {error && (
-                            <div className="login-error">
+                            <div className="login-error" role="alert">
                                 <span>!</span>
                                 {error}
                             </div>
@@ -161,6 +195,7 @@ const Login = () => {
                                         value={formData.username}
                                         onChange={handleChange}
                                         autoComplete="username"
+                                        disabled={loading}
                                         required
                                     />
                                 </div>
@@ -185,13 +220,15 @@ const Login = () => {
                                         value={formData.password}
                                         onChange={handleChange}
                                         autoComplete="current-password"
+                                        disabled={loading}
                                         required
                                     />
 
                                     <button
                                         type="button"
                                         className="password-toggle"
-                                        onClick={() => setShowPassword(!showPassword)}
+                                        onClick={() => setShowPassword(prev => !prev)}
+                                        disabled={loading}
                                     >
                                         {showPassword ? "Hide" : "Show"}
                                     </button>
