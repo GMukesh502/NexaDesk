@@ -58,10 +58,7 @@ const CustomerChat = () => {
             await loadMessages(conversation.id);
 
         } catch (error) {
-            console.error(
-                "Chat initialization error:",
-                error.response?.data || error
-            );
+            console.error("Chat initialization error:", error);
 
             setError(
                 error.response?.data?.detail ||
@@ -76,25 +73,15 @@ const CustomerChat = () => {
     };
 
     const loadMessages = async (id) => {
-        try {
-            const response = await API.get(
-                `conversations/${id}/messages/`
-            );
+        const response = await API.get(
+            `conversations/${id}/messages/`
+        );
 
-            const previousMessages = Array.isArray(response.data)
-                ? response.data
-                : response.data.results || [];
+        const previousMessages = Array.isArray(response.data)
+            ? response.data
+            : response.data.results || [];
 
-            setMessages(previousMessages);
-
-        } catch (error) {
-            console.error(
-                "Message loading error:",
-                error.response?.data || error
-            );
-
-            throw error;
-        }
+        setMessages(previousMessages);
     };
 
     const sendMessage = async (e) => {
@@ -111,14 +98,32 @@ const CustomerChat = () => {
         setError("");
 
         try {
-            await API.post(
+            const response = await API.post(
                 `conversations/${conversationId}/send/`,
                 {
                     message: userMessage
                 }
             );
 
-            await loadMessages(conversationId);
+            const newMessages = [
+                response.data.customer_message,
+                ...(response.data.ai_reply
+                    ? [response.data.ai_reply]
+                    : [])
+            ].filter(Boolean);
+
+            setMessages((previousMessages) => {
+                const existingIds = new Set(
+                    previousMessages.map((item) => item.id)
+                );
+
+                return [
+                    ...previousMessages,
+                    ...newMessages.filter(
+                        (item) => !existingIds.has(item.id)
+                    )
+                ];
+            });
 
         } catch (error) {
             console.error(
@@ -177,7 +182,7 @@ const CustomerChat = () => {
                             </div>
 
                             <div className="message-bubble">
-                                Hello! Welcome to Support SaaS.
+                                Hello! Welcome to NexaDesk.
                                 How can I help you today?
                             </div>
                         </div>

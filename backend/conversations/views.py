@@ -1,5 +1,6 @@
 
-import traceback
+import logging
+import time
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -22,6 +23,8 @@ from knowledge_base.rag_utils import (
 from tickets.models import Ticket
 
 
+logger = logging.getLogger(__name__)
+
 User = get_user_model()
 
 
@@ -35,9 +38,7 @@ def assign_agent(conversation):
     )
 
     if locked_conversation.agent_id:
-
         conversation.agent = locked_conversation.agent
-
         return locked_conversation.agent
 
     agents = list(
@@ -53,7 +54,6 @@ def assign_agent(conversation):
     agent_workloads = {}
 
     for agent in agents:
-
         agent_workloads[agent.id] = Ticket.objects.filter(
             assigned_agent=agent,
             status__in=["OPEN", "IN_PROGRESS"]
@@ -68,24 +68,85 @@ def assign_agent(conversation):
     )
 
     locked_conversation.agent = selected_agent
-
-    locked_conversation.save(
-        update_fields=["agent", "updated_at"]
-    )
+    locked_conversation.save(update_fields=["agent", "updated_at"])
 
     conversation.agent = selected_agent
 
     return selected_agent
 
 
+# SUPPORT ISSUE DETECTION
+
+def is_likely_support_issue(message):
+
+    message = message.lower().strip()
+
+    issue_keywords = [
+        "problem",
+        "issue",
+        "complaint",
+        "error",
+        "failed",
+        "failure",
+        "not working",
+        "doesn't work",
+        "does not work",
+        "unable to",
+        "cannot",
+        "can't",
+        "stuck",
+        "broken",
+        "missing",
+        "wrong",
+        "incorrect",
+        "delay",
+        "delayed",
+        "late delivery",
+        "not received",
+        "not delivered",
+        "refund",
+        "return",
+        "replacement",
+        "cancel my order",
+        "cancel order",
+        "payment",
+        "charged",
+        "deducted",
+        "transaction",
+        "billing",
+        "invoice",
+        "damaged",
+        "defective",
+        "login",
+        "password",
+        "account blocked",
+        "account suspended",
+        "technical",
+        "support",
+        "order status"
+    ]
+
+    return any(keyword in message for keyword in issue_keywords)
+
+
 # AUTOMATIC TICKET CREATION
 
-@transaction.atomic
 def create_automatic_ticket(conversation, message_text):
 
+    if not is_likely_support_issue(message_text):
+        return None
+
     try:
+        classification_start = time.perf_counter()
 
         classification = classify_support_ticket(message_text)
+
+        classification_time = time.perf_counter() - classification_start
+
+        logger.info(
+            "Ticket classification completed in %.2f seconds",
+            classification_time
+        )
 
         if not classification:
             return None
@@ -93,63 +154,89 @@ def create_automatic_ticket(conversation, message_text):
         if not classification.get("create_ticket"):
             return None
 
-        existing_ticket = Ticket.objects.filter(
-            conversation=conversation,
-            status__in=["OPEN", "IN_PROGRESS"]
-        ).first()
+        valid_categories = [
+            "PAYMENT",
+            "REFUND",
+            "ORDER",
+            "DELIVERY",
+            "TECHNICAL",
+            "OTHER"
+        ]
 
-        agent = assign_agent(conversation)
+        valid_priorities = [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "URGENT"
+        ]
 
-        if existing_ticket:
+        category = classification.get("category", "OTHER")
+        priority = classification.get("priority", "MEDIUM")
 
-            if not existing_ticket.assigned_agent and agent:
-                existing_ticket.assigned_agent = agent
+        if category not in valid_categories:
+            category = "OTHER"
 
-            if message_text not in existing_ticket.description:
-
-                existing_ticket.description += (
-                    "\n\nAdditional message: " + message_text
-                )
-
-            existing_ticket.save()
-
-            return existing_ticket
+        if priority not in valid_priorities:
+            priority = "MEDIUM"
 
         title = (
             classification.get("title")
             or message_text[:200]
+        )[:200]
+
+        reason = classification.get(
+            "reason",
+            "Automatically created"
         )
 
         description = (
             message_text
             + "\n\nReason: "
-            + str(
-                classification.get(
-                    "reason",
-                    "Automatically created"
-                )
+            + str(reason)
+        )
+
+        with transaction.atomic():
+
+            locked_conversation = Conversation.objects.select_for_update().get(
+                pk=conversation.pk
             )
-        )
 
-        ticket = Ticket.objects.create(
-            customer=conversation.customer,
-            conversation=conversation,
-            assigned_agent=agent,
-            title=title[:200],
-            description=description,
-            category=classification.get("category", "OTHER"),
-            priority=classification.get("priority", "MEDIUM"),
-            status="OPEN"
-        )
+            existing_ticket = Ticket.objects.filter(
+                conversation=locked_conversation,
+                status__in=["OPEN", "IN_PROGRESS"]
+            ).first()
 
-        return ticket
+            agent = assign_agent(locked_conversation)
 
-    except Exception as e:
+            if existing_ticket:
 
-        print("Automatic ticket creation error:", repr(e))
+                if not existing_ticket.assigned_agent and agent:
+                    existing_ticket.assigned_agent = agent
 
-        traceback.print_exc()
+                if message_text not in existing_ticket.description:
+                    existing_ticket.description += (
+                        "\n\nAdditional message: " + message_text
+                    )
 
+                existing_ticket.save()
+
+                return existing_ticket
+
+            ticket = Ticket.objects.create(
+                customer=locked_conversation.customer,
+                conversation=locked_conversation,
+                assigned_agent=agent,
+                title=title,
+                description=description,
+                category=category,
+                priority=priority,
+                status="OPEN"
+            )
+
+            return ticket
+
+    except Exception:
+        logger.exception("Automatic ticket creation error")
         return None
 
 
@@ -160,10 +247,8 @@ def is_human_request(message):
     message = message.lower().strip()
 
     keywords = [
-        "human",
         "human agent",
         "live agent",
-        "customer support",
         "talk to agent",
         "speak to agent",
         "talk to human",
@@ -171,13 +256,14 @@ def is_human_request(message):
         "real person",
         "support agent",
         "connect me to agent",
-        "connect to agent"
+        "connect to agent",
+        "connect me with an agent",
+        "talk to a person",
+        "speak with a person",
+        "customer support representative"
     ]
 
-    return any(
-        keyword in message
-        for keyword in keywords
-    )
+    return any(keyword in message for keyword in keywords)
 
 
 # GREETING DETECTION
@@ -226,7 +312,6 @@ def get_ticket_data(ticket):
 def create_conversation(request):
 
     if request.user.role != "CUSTOMER":
-
         return Response(
             {"error": "Only customers can create conversations"},
             status=status.HTTP_403_FORBIDDEN
@@ -312,13 +397,11 @@ def conversation_list(request):
 def send_message(request, conversation_id):
 
     try:
-
         conversation = Conversation.objects.get(
             id=conversation_id
         )
 
     except Conversation.DoesNotExist:
-
         return Response(
             {"error": "Conversation not found"},
             status=status.HTTP_404_NOT_FOUND
@@ -331,7 +414,6 @@ def send_message(request, conversation_id):
     if user.role == "CUSTOMER":
 
         if conversation.customer_id != user.id:
-
             return Response(
                 {"error": "You cannot access this conversation"},
                 status=status.HTTP_403_FORBIDDEN
@@ -342,7 +424,6 @@ def send_message(request, conversation_id):
     elif user.role == "AGENT":
 
         if conversation.agent_id != user.id:
-
             return Response(
                 {"error": "You are not assigned to this conversation"},
                 status=status.HTTP_403_FORBIDDEN
@@ -366,7 +447,6 @@ def send_message(request, conversation_id):
     message_text = request.data.get("message", "")
 
     if not isinstance(message_text, str) or not message_text.strip():
-
         return Response(
             {"error": "Message cannot be empty"},
             status=status.HTTP_400_BAD_REQUEST
@@ -384,10 +464,7 @@ def send_message(request, conversation_id):
     )
 
     conversation.updated_at = timezone.now()
-
-    conversation.save(
-        update_fields=["updated_at"]
-    )
+    conversation.save(update_fields=["updated_at"])
 
     # CUSTOMER MESSAGE PROCESSING
 
@@ -418,13 +495,6 @@ def send_message(request, conversation_id):
                 "ticket": None
             }, status=status.HTTP_200_OK)
 
-        # AUTOMATIC TICKET CLASSIFICATION
-
-        ticket = create_automatic_ticket(
-            conversation,
-            message_text
-        )
-
         # HUMAN AGENT REQUEST
 
         if is_human_request(message_text):
@@ -432,14 +502,12 @@ def send_message(request, conversation_id):
             agent = assign_agent(conversation)
 
             if agent:
-
                 ai_reply = (
                     "You have been connected to our support team. "
                     f"{agent.username} will assist you shortly."
                 )
 
             else:
-
                 ai_reply = (
                     "Your request has been received. "
                     "No support agents are currently available."
@@ -463,35 +531,36 @@ def send_message(request, conversation_id):
                 "assigned_agent": (
                     agent.username if agent else None
                 ),
-                "ticket": get_ticket_data(ticket)
+                "ticket": None
             }, status=status.HTTP_200_OK)
+
+        # AUTOMATIC TICKET CLASSIFICATION
+
+        ticket = create_automatic_ticket(
+            conversation,
+            message_text
+        )
 
         # RAG CHATBOT
 
         try:
 
-            print("\n========== RAG START ==========")
+            rag_start = time.perf_counter()
 
-            print("Authenticated User:", user.username)
-
-            print("Authenticated User ID:", user.id)
-
-            print("Conversation ID:", conversation.id)
-
-            print(
-                "Conversation Customer ID:",
-                conversation.customer_id
+            logger.info(
+                "RAG started. User ID: %s, Conversation ID: %s",
+                user.id,
+                conversation.id
             )
 
             if conversation.customer_id != user.id:
-
                 raise PermissionError(
                     "Conversation customer and authenticated user do not match."
                 )
 
-            # SEARCH CUSTOMER-SPECIFIC KNOWLEDGE BASE
+            # SEARCH KNOWLEDGE BASE
 
-            print("\nRAG: Searching knowledge base")
+            retrieval_start = time.perf_counter()
 
             retrieved_chunks = search_faiss_index(
                 message_text,
@@ -499,47 +568,42 @@ def send_message(request, conversation_id):
                 top_k=3
             )
 
-            print(
-                "RETRIEVED CHUNKS:",
+            retrieval_time = time.perf_counter() - retrieval_start
+
+            logger.info(
+                "FAISS retrieval completed in %.2f seconds. Chunks: %s",
+                retrieval_time,
                 len(retrieved_chunks)
             )
 
-            if retrieved_chunks:
-
-                print(
-                    "RAG MODE: DOCUMENT-BASED ANSWERING"
-                )
-
-            else:
-
-                print(
-                    "RAG MODE: GENERAL CUSTOMER SUPPORT"
-                )
-
             # GENERATE GEMINI RESPONSE
 
-            print("\nRAG: Generating Gemini answer")
+            generation_start = time.perf_counter()
 
             answer = generate_rag_answer(
                 message_text,
                 retrieved_chunks
             )
 
-            if not answer:
+            generation_time = time.perf_counter() - generation_start
 
+            logger.info(
+                "Gemini answer generated in %.2f seconds",
+                generation_time
+            )
+
+            if not answer:
                 raise ValueError(
                     "Gemini returned an empty response."
                 )
 
-            print("AI RESPONSE GENERATED SUCCESSFULLY")
+            logger.info(
+                "Total RAG processing time: %.2f seconds",
+                time.perf_counter() - rag_start
+            )
 
-        except Exception as e:
-
-            print("\n========== RAG ERROR ==========")
-
-            print("ERROR:", repr(e))
-
-            traceback.print_exc()
+        except Exception:
+            logger.exception("RAG response generation failed")
 
             answer = (
                 "I'm having trouble processing your request right now. "
@@ -554,8 +618,6 @@ def send_message(request, conversation_id):
             sender_type="AI",
             message=answer
         )
-
-        print("\n========== RAG END ==========\n")
 
         return Response({
             "message": "Message sent successfully",
@@ -585,13 +647,11 @@ def send_message(request, conversation_id):
 def message_list(request, conversation_id):
 
     try:
-
         conversation = Conversation.objects.get(
             id=conversation_id
         )
 
     except Conversation.DoesNotExist:
-
         return Response(
             {"error": "Conversation not found"},
             status=status.HTTP_404_NOT_FOUND
@@ -602,7 +662,6 @@ def message_list(request, conversation_id):
     if user.role == "CUSTOMER":
 
         if conversation.customer_id != user.id:
-
             return Response(
                 {"error": "You cannot access this conversation"},
                 status=status.HTTP_403_FORBIDDEN
@@ -611,7 +670,6 @@ def message_list(request, conversation_id):
     elif user.role == "AGENT":
 
         if conversation.agent_id != user.id:
-
             return Response(
                 {"error": "You are not assigned to this conversation"},
                 status=status.HTTP_403_FORBIDDEN
