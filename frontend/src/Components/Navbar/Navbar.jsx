@@ -1,22 +1,31 @@
-
 import React, { useEffect, useState } from "react";
-import { NavLink, Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import "./Navbar.css";
 import logo from "../../assets/logo.png";
 
-const Navbar = () => {
-    const navigate = useNavigate();
+const getStoredUser = () => {
+    try {
+        const token = localStorage.getItem("access");
+        const storedUser = localStorage.getItem("user");
 
-    const getStoredUser = () => {
-        try {
-            return JSON.parse(localStorage.getItem("user")) || null;
-        } catch {
+        if (!token || !storedUser) {
             return null;
         }
-    };
+
+        return JSON.parse(storedUser);
+    } catch {
+        return null;
+    }
+};
+
+const Navbar = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
 
     const [user, setUser] = useState(getStoredUser);
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const isHomePage = location.pathname === "/";
 
     useEffect(() => {
         const updateUser = () => {
@@ -24,11 +33,17 @@ const Navbar = () => {
         };
 
         window.addEventListener("authChanged", updateUser);
+        window.addEventListener("storage", updateUser);
 
         return () => {
             window.removeEventListener("authChanged", updateUser);
+            window.removeEventListener("storage", updateUser);
         };
     }, []);
+
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.pathname]);
 
     const handleLogout = () => {
         localStorage.removeItem("access");
@@ -39,7 +54,7 @@ const Navbar = () => {
         setMenuOpen(false);
 
         window.dispatchEvent(new Event("authChanged"));
-        navigate("/login");
+        navigate("/");
     };
 
     const closeMenu = () => {
@@ -48,6 +63,12 @@ const Navbar = () => {
 
     const getInitial = () => {
         return user?.username?.charAt(0).toUpperCase() || "U";
+    };
+
+    const getDashboardPath = () => {
+        if (user?.role === "AGENT") return "/agent-dashboard";
+        if (user?.role === "ADMIN") return "/dashboard";
+        return "/dashboard";
     };
 
     const navLink = (path, label) => (
@@ -65,7 +86,6 @@ const Navbar = () => {
 
     return (
         <header className="nexa-navbar">
-
             <div className="navbar-inner">
 
                 <Link to="/" className="navbar-logo" onClick={closeMenu}>
@@ -88,7 +108,29 @@ const Navbar = () => {
 
                     <nav className="navbar-links">
 
-                        {!user && (
+                        {isHomePage && (
+                            <>
+                                {navLink("/", "Home")}
+
+                                {user ? (
+                                    navLink(getDashboardPath(), "Dashboard")
+                                ) : (
+                                    <>
+                                        {navLink("/login", "Login")}
+
+                                        <Link
+                                            to="/register"
+                                            className="register-btn"
+                                            onClick={closeMenu}
+                                        >
+                                            Get Started <span>→</span>
+                                        </Link>
+                                    </>
+                                )}
+                            </>
+                        )}
+
+                        {!isHomePage && !user && (
                             <>
                                 {navLink("/", "Home")}
                                 {navLink("/login", "Login")}
@@ -103,7 +145,7 @@ const Navbar = () => {
                             </>
                         )}
 
-                        {user?.role === "CUSTOMER" && (
+                        {!isHomePage && user?.role === "CUSTOMER" && (
                             <>
                                 {navLink("/dashboard", "Dashboard")}
                                 {navLink("/create-ticket", "Create Ticket")}
@@ -113,14 +155,14 @@ const Navbar = () => {
                             </>
                         )}
 
-                        {user?.role === "AGENT" && (
+                        {!isHomePage && user?.role === "AGENT" && (
                             <>
                                 {navLink("/agent-dashboard", "Dashboard")}
                                 {navLink("/knowledge-base", "Knowledge Base")}
                             </>
                         )}
 
-                        {user?.role === "ADMIN" && (
+                        {!isHomePage && user?.role === "ADMIN" && (
                             <>
                                 {navLink("/dashboard", "Dashboard")}
                                 {navLink("/tickets", "All Tickets")}
@@ -162,9 +204,7 @@ const Navbar = () => {
                     )}
 
                 </div>
-
             </div>
-
         </header>
     );
 };
